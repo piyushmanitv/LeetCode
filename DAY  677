@@ -1,0 +1,113 @@
+2097. Valid Arrangement of Pairs
+Hard
+Topics
+premium lock icon
+Companies
+Hint
+You are given a 0-indexed 2D integer array pairs where pairs[i] = [starti, endi]. An arrangement of pairs is valid if for every index i where 1 <= i < pairs.length, we have endi-1 == starti.
+
+Return any valid arrangement of pairs.
+
+Note: The inputs will be generated such that there exists a valid arrangement of pairs.
+
+
+
+
+
+
+
+
+
+
+struct edge { int v, nxt; };
+
+constexpr int N=1e5+1;
+edge E[N];
+int eidx=1; 
+int vid=0;
+unordered_map<int, int> mp;
+int id2v[N];
+int adj[N]; 
+int deg[N]; 
+
+inline void addEdge(int u, int v) {
+    int& head=adj[u];
+    E[eidx]={v, head};
+    head=eidx++;
+    deg[u]++;
+    deg[v]--;
+}
+
+int stk[N];
+int rpath[N], pz;
+
+class Solution {
+public:
+    inline int getId(int u) {
+        if (auto it=mp.find(u); it!=mp.end()) return it->second;
+        int x=vid++;
+        mp[u]=x;
+        id2v[x]=u;
+        adj[x]=0;
+        deg[x]=0;
+        return x;
+    }
+
+    inline void build_graph(vector<vector<int>>& pairs) {
+        for (auto& edge : pairs) {
+            addEdge(getId(edge[0]), getId(edge[1]));
+        }
+    }
+
+    inline void euler(int i) {
+        int top=0;
+        stk[top]=i;
+        while (top!=-1) {
+            i=stk[top];
+            int& head=adj[i];
+            if (head==0) {
+                rpath[pz++]=id2v[i];
+                top--;
+            } 
+            else {
+                int j=E[head].v;
+                head=E[head].nxt;
+                stk[++top]=j;
+            }
+        }
+    }
+
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        const int e=pairs.size();
+        pz=vid=0;
+        eidx=1;
+        mp.clear();
+        mp.reserve(e+1);
+
+        build_graph(pairs);
+
+        int i0=0;
+        for (int v=0; v<vid; v++) {
+            if (deg[v]==1) {
+                i0=v;
+                break;
+            }
+        }
+
+        euler(i0);
+
+        vector<vector<int>> ans;
+        ans.reserve(e);
+        for (int i=pz-2; i>= 0; i--) 
+            ans.push_back({rpath[i+1], rpath[i]});
+    
+        return ans;
+    }
+};
+
+auto init = []() {
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    cout.tie(0);
+    return 'c';
+}();
