@@ -1,0 +1,44 @@
+2086. Minimum Number of Food Buckets to Feed the Hamsters
+Medium
+Topics
+premium lock icon
+Companies
+Hint
+You are given a 0-indexed string hamsters where hamsters[i] is either:
+
+'H' indicating that there is a hamster at index i, or
+'.' indicating that index i is empty.
+You will add some number of food buckets at the empty indices in order to feed the hamsters. A hamster can be fed if there is at least one food bucket to its left or to its right. More formally, a hamster at index i can be fed if you place a food bucket at index i - 1 and/or at index i + 1.
+
+Return the minimum number of food buckets you should place at empty indices to feed all the hamsters or -1 if it is impossible to feed all of them.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Solution {
+public:
+    int minimumBuckets(string& hamsters) {
+        const int n=hamsters.size();
+        if (n==1) return hamsters[0]=='.'?0:-1;
+        int cnt=0, suc=1, lastH=-3;
+        for(int i=0; i<n; i++){
+            bool isH=hamsters[i]=='H';
+            suc=(-isH & (suc+1));
+            if (suc>=3) return -1;
+            bool shared=isH && lastH==i-2;
+            cnt+=isH-shared;
+            lastH+=(-(isH & !shared) & (i-lastH));;
+        }
+        return suc>=2?-1:cnt;
+    }
+};
