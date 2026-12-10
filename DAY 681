@@ -1,0 +1,47 @@
+Shortest Cycle
+Solved
+Difficulty: HardAccuracy: 60.25%Submissions: 14K+Points: 8
+Given an undirected graph with V vertices numbered from 0 to V-1, represented by a 2D adjacency list adj[][], where adj[i] contains all vertices adjacent to vertex i.
+
+Find the length of the shortest cycle in the graph. If the graph does not contain any cycle, return -1.
+
+
+Note: A cycle is a path that starts and ends at the same vertex without repeating any edge or vertex (except the start/end vertex). The shortest cycle is the one with the minimum number of edges.
+
+
+
+
+
+  
+
+
+
+
+class Solution {
+  public:
+    int shortCycle(vector<vector<int>>& adj) {
+        int n = adj.size();
+        int ans = INT_MAX;
+        for (int start = 0; start < n; start++) {
+            vector<int> dist(n, -1);
+            vector<int> parent(n, -1);
+            queue<int> q;
+            dist[start] = 0;
+            q.push(start);
+            while (!q.empty()) {
+                int u = q.front();
+                q.pop();
+                for (int v : adj[u]) {
+                    if (dist[v] == -1) {
+                        dist[v] = dist[u] + 1;
+                        parent[v] = u;
+                        q.push(v);
+                    } else if (parent[u] != v) {
+                        ans = min(ans, dist[u] + dist[v] + 1);
+                    }
+                }
+            }
+        }
+        return ans == INT_MAX ? -1 : ans;
+    }
+};
