@@ -1,0 +1,69 @@
+Minimum Height Roots
+Solved
+Difficulty: MediumAccuracy: 64.16%Submissions: 14K+Points: 4
+Given an undirected graph with tree characteristics, consisting of V vertices numbered from 0 to V-1, represented by an adjacency list adj[][], where adj[u] contains all vertices connected to vertex u.
+
+Any vertex can be chosen as the root of the tree. Find all the vertices that, when chosen as the root, result in the minimum possible height of the tree.
+
+Note: The height of a rooted tree is defined as the maximum number of edges on the path from the root to any leaf node. Return the resulting vertices in any order.
+
+
+
+
+
+
+
+
+#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+public:
+    vector<int> minHeightRoot(vector<vector<int>>& adj) {
+        int v = adj.size();
+        vector<int> result;
+
+        if (v == 1) {
+            result.push_back(0);
+            return result;
+        }
+
+        vector<int> degree(v, 0);
+        queue<int> q;
+
+        for (int i = 0; i < v; i++) {
+            degree[i] = adj[i].size();
+
+            if (degree[i] == 1) {
+                q.push(i);
+            }
+        }
+
+        int remaining = v;
+
+        while (remaining > 2) {
+            int size = q.size();
+            remaining -= size;
+
+            for (int i = 0; i < size; i++) {
+                int node = q.front();
+                q.pop();
+
+                for (int neighbour : adj[node]) {
+                    degree[neighbour]--;
+
+                    if (degree[neighbour] == 1) {
+                        q.push(neighbour);
+                    }
+                }
+            }
+        }
+
+        while (!q.empty()) {
+            result.push_back(q.front());
+            q.pop();
+        }
+
+        return result;
+    }
+};
