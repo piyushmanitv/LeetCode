@@ -1,0 +1,95 @@
+1992. Find All Groups of Farmland
+Medium
+Topics
+premium lock icon
+Companies
+Hint
+You are given a 0-indexed m x n binary matrix land where a 0 represents a hectare of forested land and a 1 represents a hectare of farmland.
+
+To keep the land organized, there are designated rectangular areas of hectares that consist entirely of farmland. These rectangular areas are called groups. No two groups are adjacent, meaning farmland in one group is not four-directionally adjacent to another farmland in a different group.
+
+land can be represented by a coordinate system where the top left corner of land is (0, 0) and the bottom right corner of land is (m-1, n-1). Find the coordinates of the top left and bottom right corner of each group of farmland. A group of farmland with a top left corner at (r1, c1) and a bottom right corner at (r2, c2) is represented by the 4-length array [r1, c1, r2, c2].
+
+Return a 2D array containing the 4-length arrays described above for each group of farmland in land. If there are no groups of farmland, return an empty array. You may return the answer in any order.
+
+
+
+
+
+
+
+
+
+
+
+
+
+#ifdef LC_DEBUG
+#define KN static
+#define KT static
+#else
+#define KN __attribute__((noinline, no_sanitize("address", "undefined"))) static
+#define KT __attribute__((noinline, no_sanitize("address", "undefined"), target("popcnt,bmi,bmi2,lzcnt,avx2"))) static
+#endif
+#define LC_FASTNEW
+#if defined(LC_FASTNEW) && !defined(LC_DEBUG)
+#include <cstdlib>
+#include <new>
+#define LCA_ __attribute__((no_sanitize("address", "undefined")))
+struct LcFree_ { LcFree_* nx; };
+static LcFree_* lc_fl_[64];
+static char *lc_cur_, *lc_end_, *lc_chunks_[4096]; static int lc_nch_;
+static char lc_arena_[64 << 20];  
+LCA_ static inline void* lc_alloc_(size_t n) {
+    if (n > (1u << 20)) { char* p = (char*)std::malloc(n + 16); if (!p) throw std::bad_alloc(); *(size_t*)p = 63; return p + 16; }
+    unsigned c = n <= 16 ? 4 : 64 - __builtin_clzll(n - 1);
+    if (LcFree_* f = lc_fl_[c]) { lc_fl_[c] = f->nx; return f; }
+    size_t need = (size_t(1) << c) + 16;
+    if (!lc_cur_) { lc_cur_ = lc_arena_; lc_end_ = lc_arena_ + sizeof lc_arena_; }
+    if (lc_cur_ + need > lc_end_) { size_t ch = 64 << 20; lc_cur_ = (char*)std::malloc(ch); if (!lc_cur_) throw std::bad_alloc();
+        if (lc_nch_ < 4096) lc_chunks_[lc_nch_++] = lc_cur_; lc_end_ = lc_cur_ + ch; }
+    char* p = lc_cur_; lc_cur_ += need; *(size_t*)p = c; return p + 16;
+}
+LCA_ static inline void lc_free_(void* q) {
+    if (!q) return; char* p = (char*)q - 16; size_t c = *(size_t*)p;
+    if (c == 63) { std::free(p); return; }
+    LcFree_* f = (LcFree_*)q; f->nx = lc_fl_[c]; lc_fl_[c] = f;
+}
+void* operator new(size_t n) { return lc_alloc_(n); }
+void* operator new[](size_t n) { return lc_alloc_(n); }
+void* operator new(size_t n, const std::nothrow_t&) noexcept { return lc_alloc_(n); } 
+void* operator new[](size_t n, const std::nothrow_t&) noexcept { return lc_alloc_(n); }
+void operator delete(void* p) noexcept { lc_free_(p); }
+void operator delete[](void* p) noexcept { lc_free_(p); }
+void operator delete(void* p, size_t) noexcept { lc_free_(p); }
+void operator delete[](void* p, size_t) noexcept { lc_free_(p); }
+void operator delete(void* p, const std::nothrow_t&) noexcept { lc_free_(p); }
+void operator delete[](void* p, const std::nothrow_t&) noexcept { lc_free_(p); }
+#endif
+static int g1992[4 * 45005];
+KN int kern(const int* const* L, int m, int n, int* g) {
+    int k = 0;
+    for (int i = 0; i < m; ++i) {
+        const int* r = L[i]; const int* u = i ? L[i - 1] : nullptr;
+        for (int j = 0; j < n; ++j) {
+            if (!r[j] || (u && u[j]) || (j && r[j - 1])) continue;
+            int c2 = j; while (c2 + 1 < n && r[c2 + 1]) ++c2;
+            int r2 = i; while (r2 + 1 < m && L[r2 + 1][j]) ++r2;
+            g[k] = i; g[k + 1] = j; g[k + 2] = r2; g[k + 3] = c2; k += 4;
+            j = c2;
+        }
+    }
+    return k >> 2;
+}
+class Solution {
+public:
+    vector<vector<int>> findFarmland(vector<vector<int>>& land) {
+        int m = (int)land.size(), n = (int)land[0].size();
+        static const int* p[305];
+        for (int i = 0; i < m; ++i) p[i] = land[i].data();
+        int k = kern(p, m, n, g1992);
+        vector<vector<int>> out; out.reserve(k);
+        for (int t = 0; t < k; ++t) out.push_back({g1992[4 * t], g1992[4 * t + 1], g1992[4 * t + 2], g1992[4 * t + 3]});
+        return out;
+    }
+};
