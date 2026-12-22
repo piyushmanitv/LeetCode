@@ -1,0 +1,37 @@
+3545. Minimum Deletions for At Most K Distinct Characters
+Easy
+Topics
+premium lock icon
+Companies
+Hint
+You are given a string s consisting of lowercase English letters, and an integer k.
+
+Your task is to delete some (possibly none) of the characters in the string so that the number of distinct characters in the resulting string is at most k.
+
+Return the minimum number of deletions required to achieve this.
+
+
+
+
+
+class Solution {
+public:
+    int minDeletion(string s, int k) {
+        int freq[26] = {0}, distinct = 0;
+        for (char c : s) if (freq[c - 'a']++ == 0) distinct++;
+        int remove = distinct - k;
+        if (remove <= 0) return 0;
+
+        int cnt[17] = {0};
+        for (int f : freq) if (f) cnt[f]++;
+
+        int ans = 0;
+        for (int f = 1; remove > 0; f++) {
+            int take = min(cnt[f], remove);
+            ans += take * f;
+            remove -= take;
+        }
+        return ans;
+    }
+};
+
