@@ -1,0 +1,136 @@
+3530. Maximum Profit from Valid Topological Order in DAG
+Hard
+Topics
+premium lock icon
+Companies
+Hint
+You are given a Directed Acyclic Graph (DAG) with n nodes labeled from 0 to n - 1, represented by a 2D array edges, where edges[i] = [ui, vi] indicates a directed edge from node ui to vi. Each node has an associated score given in an array score, where score[i] represents the score of node i.
+
+You must process the nodes in a valid topological order. Each node is assigned a 1-based position in the processing order.
+
+The profit is calculated by summing up the product of each node's score and its position in the ordering.
+
+Return the maximum possible profit achievable with an optimal topological order.
+
+A topological order of a DAG is a linear ordering of its nodes such that for every directed edge u → v, node u comes before v in the ordering.
+
+
+
+
+
+
+
+
+
+class Solution {
+public:
+    long long maxProfit(int n, vector<vector<int>>& edges, vector<int>& score) {
+        vector<int> order(n), reorder(n), sortedScore(n);
+        iota(order.begin(), order.end(), 0);
+
+        sort(order.begin(), order.end(), [&](int a, int b) {
+            return score[a] < score[b];
+        });
+
+        for (int i = 0; i < n; ++i) {
+            reorder[order[i]] = i;
+            sortedScore[i] = score[order[i]];
+        }
+
+        vector<int> above(n, 0), below(n, 0);
+        vector<vector<int>> aboveList(n), belowList(n);
+        vector<int> inDeg(n, 0);
+
+        for (auto& e : edges) {
+            int a = reorder[e[0]];
+            int b = reorder[e[1]];
+
+            above[b] |= 1 << a;
+            below[a] |= 1 << b;
+
+            aboveList[b].push_back(a);
+            belowList[a].push_back(b);
+
+            ++inDeg[b];
+        }
+
+        vector<int> topo;
+        vector<int> ready;
+
+        for (int i = 0; i < n; ++i) {
+            if (inDeg[i] == 0)
+                ready.push_back(i);
+        }
+
+        while (!ready.empty()) {
+            int a = ready.back();
+            ready.pop_back();
+
+            topo.push_back(a);
+
+            for (int b : belowList[a]) {
+                above[b] |= above[a];
+
+                if (--inDeg[b] == 0)
+                    ready.push_back(b);
+            }
+        }
+
+        for (int j = n - 1; j >= 0; --j) {
+            int b = topo[j];
+
+            for (int a : aboveList[b])
+                below[a] |= below[b];
+        }
+
+        for (int a = 0; a < n; ++a) {
+            for (int b = a + 1; b < n; ++b) {
+                if (above[a] == above[b] &&
+                    below[a] == below[b]) {
+                    above[b] |= 1 << a;
+                }
+            }
+        }
+
+        int fullMask = (1 << n) - 1;
+
+        unordered_map<int, long long> dp;
+        dp.reserve(1 << min(n, 16));
+        dp[fullMask] = 0;
+
+        for (int remCount = n; remCount > 0; --remCount) {
+            int pos = n - remCount + 1;
+
+            unordered_map<int, long long> nextDp;
+            nextDp.reserve(dp.size() * 2);
+
+            for (auto& [remMask, curProfit] : dp) {
+                if (__builtin_popcount((unsigned)remMask) != remCount)
+                    continue;
+
+                for (int i = 0; i < n; ++i) {
+                    int bit = 1 << i;
+
+                    if ((remMask & bit) &&
+                        (remMask & above[i]) == 0) {
+
+                        int nxtMask = remMask ^ bit;
+                        long long cand =
+                            curProfit + 1LL * sortedScore[i] * pos;
+
+                        auto it = nextDp.find(nxtMask);
+
+                        if (it == nextDp.end())
+                            nextDp[nxtMask] = cand;
+                        else if (cand > it->second)
+                            it->second = cand;
+                    }
+                }
+            }
+
+            dp.swap(nextDp);
+        }
+
+        return dp.count(0) ? dp[0] : 0;
+    }
+};
