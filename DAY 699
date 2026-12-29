@@ -1,0 +1,46 @@
+3964. Minimum Lights to Illuminate a Road
+Medium
+Topics
+premium lock icon
+Companies
+Hint
+You are given an integer array lights of length n, representing positions 0 through n - 1 on a road.
+
+For each position i:
+
+If lights[i] = v, where v > 0, there is a working bulb at position i that illuminates every position from max(0, i - v) to min(n - 1, i + v), inclusive.
+If lights[i] = 0, there is no working bulb at position i.
+A position is visible if it is illuminated by at least one working bulb.
+
+You may install additional bulbs at any positions. Each additional bulb installed at position j illuminates positions from max(0, j - 1) to min(n - 1, j + 1), inclusive.
+
+Return the minimum number of additional bulbs required to make every position on the road visible.
+
+
+
+
+
+
+
+
+#ifdef LC_DEBUG
+#define KN static
+#define KT static
+#else
+#define KN __attribute__((noinline, no_sanitize("address", "undefined"))) static
+#define KT __attribute__((noinline, no_sanitize("address", "undefined"), target("popcnt,bmi,bmi2,lzcnt,avx2"))) static
+#endif
+#ifdef LC_DEBUG
+#define KI static inline
+#else
+#define KI __attribute__((always_inline, no_sanitize("address", "undefined"))) static inline
+#endif  
+KN int kern3964(const int* L, int n, int* d) {
+    for (int i = 0; i <= n; ++i) d[i] = 0;
+    for (int i = 0; i < n; ++i) if (L[i]) { int lo = i - L[i] < 0 ? 0 : i - L[i]; long long hi = (long long)i + L[i]; if (hi > n - 1) hi = n - 1; ++d[lo]; --d[hi + 1]; }
+    int c = 0, ans = 0, skip = -1;
+    for (int i = 0; i < n; ++i) { c += d[i]; if (!c && i > skip) { ++ans; skip = i + 2; } }
+    return ans;
+}
+static int D3964[100005];
+class Solution { public: int minLights(vector<int>& lights) { return kern3964(lights.data(), (int)lights.size(), D3964); } };
